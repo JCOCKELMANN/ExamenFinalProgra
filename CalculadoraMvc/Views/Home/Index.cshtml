@@ -1,0 +1,73 @@
+@model CalculadoraVista
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calculadora</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <main>
+        <h1>Calculadora</h1>
+        <div class="paneles">
+            <section aria-label="Operación">
+                <form asp-action="Calcular" method="post">
+                    <div class="numeros">
+                        <div>
+                            <label asp-for="Numero1">Número 1</label>
+                            <input asp-for="Numero1" type="number" step="any" required />
+                        </div>
+                        <div>
+                            <label asp-for="Numero2">Número 2</label>
+                            <input asp-for="Numero2" type="number" step="any" required />
+                        </div>
+                    </div>
+                    <label asp-for="Operacion">Operación</label>
+                    <select asp-for="Operacion">
+                        <option value="suma">Suma (+)</option>
+                        <option value="resta">Resta (−)</option>
+                        <option value="multiplicacion">Multiplicación (×)</option>
+                        <option value="division">División (÷)</option>
+                    </select>
+                    <div class="acciones">
+                        <button type="submit">Calcular</button>
+                        <button class="secundario" type="submit" form="limpiar">AC</button>
+                    </div>
+                </form>
+                <form id="limpiar" asp-action="Limpiar" method="post"></form>
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="aviso" asp-validation-summary="ModelOnly" role="alert"></div>
+                }
+                @if (Model.Resultado is not null)
+                {
+                    <p class="resultado">Resultado <strong>@Model.Resultado</strong></p>
+                }
+            </section>
+            <section aria-labelledby="historial">
+                <div class="cabecera">
+                    <h2 id="historial">Historial</h2>
+                    <a asp-action="Exportar">Exportar a CSV</a>
+                </div>
+                @if (Model.Historial.Count == 0)
+                {
+                    <p class="vacio">Todavía no hay operaciones.</p>
+                }
+                else
+                {
+                    <ul>
+                    @foreach (var fila in Model.Historial.AsEnumerable().Reverse())
+                    {
+                        <li><time>@fila.Hora</time><span>@fila.Numero1 @fila.Operador @fila.Numero2 = <strong>@fila.Resultado</strong></span></li>
+                    }
+                    </ul>
+                }
+            </section>
+        </div>
+    </main>
+</body>
+</html>
